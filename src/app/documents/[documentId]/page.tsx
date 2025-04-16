@@ -6,12 +6,13 @@ import { auth } from "@clerk/nextjs/server";
 
 import { api } from "../../../../convex/_generated/api";
 
+// Fix: Use `string` in params, cast to Convex ID later
 interface DocumentIdPageProps {
-  params: { documentId: Id<"documents"> }; // Removed Promise<>
+  params: { documentId: string };
 }
 
 const DocumentIdPage = async ({ params }: DocumentIdPageProps) => {
-  const { documentId } = params; // Directly destructuring
+  const documentId = params.documentId as Id<"documents">; // Cast string to Convex ID
 
   const { getToken } = await auth();
   const token = (await getToken({ template: "convex" })) ?? undefined;
