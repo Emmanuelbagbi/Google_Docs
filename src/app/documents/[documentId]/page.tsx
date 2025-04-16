@@ -5,19 +5,17 @@ import { Document } from "@/app/documents/[documentId]/document";
 
 import { preloadQuery } from "convex/nextjs";
 import { auth } from "@clerk/nextjs/server";
-
 import { api } from "../../../../convex/_generated/api";
 
-// ✅ Fix: params must have documentId as a string (from the route)
 interface DocumentIdPageProps {
   params: {
-    documentId: string;
+    documentId: Id<"documents">; // Change this to use Id type directly
   };
 }
 
 const DocumentIdPage = async ({ params }: DocumentIdPageProps) => {
-  // ✅ Cast route param to Convex document ID
-  const documentId = params.documentId as Id<"documents">;
+  // Remove the type assertion here since we're now properly typing the params
+  const documentId = params.documentId;
 
   const { getToken } = await auth();
   const token = (await getToken({ template: "convex" })) ?? undefined;
@@ -44,7 +42,6 @@ const DocumentIdPage = async ({ params }: DocumentIdPageProps) => {
     return <div>Document not found</div>;
   }
 
-  // ✅ Render document with preloaded data
   return <Document preloadedDocument={preloadedDocument} />;
 };
 
