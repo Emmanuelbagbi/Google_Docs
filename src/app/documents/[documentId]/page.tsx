@@ -6,20 +6,21 @@ import { auth } from "@clerk/nextjs/server";
 
 import { api } from "../../../../convex/_generated/api";
 
-// Fix: Use `string` in params, cast to Convex ID later
+// ✅ Fix: `params` must be { documentId: string }
 interface DocumentIdPageProps {
   params: { documentId: string };
 }
 
 const DocumentIdPage = async ({ params }: DocumentIdPageProps) => {
-  const documentId = params.documentId as Id<"documents">; // Cast string to Convex ID
+  // ✅ Cast the string to Convex ID here
+  const documentId = params.documentId as Id<"documents">;
 
   const { getToken } = await auth();
   const token = (await getToken({ template: "convex" })) ?? undefined;
 
   if (!token) {
     console.error("Unauthorized access attempt");
-    throw Error("Unauthorized");
+    throw new Error("Unauthorized");
   }
 
   console.log("Loading Document ... ");
@@ -34,7 +35,7 @@ const DocumentIdPage = async ({ params }: DocumentIdPageProps) => {
 
   if (!preloadedDocument) {
     console.error("Document not found:", documentId);
-    return <div>Document not found</div>; // Return UI instead of crashing
+    return <div>Document not found</div>;
   }
 
   return <Document preloadedDocument={preloadedDocument} />;
