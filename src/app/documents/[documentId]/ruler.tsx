@@ -7,13 +7,25 @@ const PAGE_WIDTH = 816;
 const MIN_SPACE = 100;
 const DEFAULT_MARGIN = 56;
 
+// Helper function to ensure numeric values
+const ensureNumber = (value: unknown, defaultValue: number): number => {
+  if (typeof value === 'number') return value;
+  const num = Number(value);
+  return isNaN(num) ? defaultValue : num;
+};
+
 export const Ruler = () => {
-  const leftMargin = useStorage((root) => root.leftMargin) ?? DEFAULT_MARGIN;
+  const storageLeftMargin = useStorage((root) => root.leftMargin);
+  const storageRightMargin = useStorage((root) => root.rightMargin);
+  
+  // Ensure margins are numbers
+  const leftMargin = ensureNumber(storageLeftMargin, DEFAULT_MARGIN);
+  const rightMargin = ensureNumber(storageRightMargin, DEFAULT_MARGIN);
+
   const setLeftMargin = useMutation(({ storage }, position: number) => {
     storage.set("leftMargin", position);
   }, []);
 
-  const rightMargin = useStorage((root) => root.rightMargin) ?? DEFAULT_MARGIN;
   const setRightMargin = useMutation(({ storage }, position: number) => {
     storage.set("rightMargin", position);
   }, []);
@@ -35,11 +47,11 @@ export const Ruler = () => {
         const rawPosition = Math.max(0, Math.min(PAGE_WIDTH, relativeX));
 
         if (isDraggingLeft) {
-          const maxLeftPosition = PAGE_WIDTH - Number(rightMargin) - MIN_SPACE;
+          const maxLeftPosition = PAGE_WIDTH - rightMargin - MIN_SPACE;
           const newLeftPosition = Math.min(rawPosition, maxLeftPosition);
           setLeftMargin(newLeftPosition);
         } else if (isDraggingRight) {
-          const maxRightPosition = PAGE_WIDTH - (Number(leftMargin) + MIN_SPACE);
+          const maxRightPosition = PAGE_WIDTH - leftMargin - MIN_SPACE;
           const newRightPosition = Math.max(PAGE_WIDTH - rawPosition, 0);
           const constrainedPosition = Math.min(newRightPosition, maxRightPosition);
           setRightMargin(constrainedPosition);
