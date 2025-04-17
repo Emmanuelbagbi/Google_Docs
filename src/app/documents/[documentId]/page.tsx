@@ -1,57 +1,43 @@
 import { Id } from "../../../../convex/_generated/dataModel";
 import { Document } from "@/app/documents/[documentId]/document";
+
 import { preloadQuery } from "convex/nextjs";
 import { auth } from "@clerk/nextjs/server";
-import { api } from "../../../../convex/_generated/api";
-import type { Metadata } from "next";
 
-// Metadata generation
-export async function generateMetadata(
-  { params }: { params: { documentId: string } }
-): Promise<Metadata> {
-  return {
-    title: `Document ${params.documentId}`,
-  };
+import { api } from "../../../../convex/_generated/api";
+
+interface DocumentIdPageProps {
+  params: { documentId: string }; // ✅ Keep string here
 }
 
-// Page component
-export default async function DocumentIdPage(
-  { params }: { params: { documentId: string } }
-) {
-  const { documentId } = params;
+const DocumentIdPage = async ({ params }: DocumentIdPageProps) => {
+  const documentId = params.documentId as Id<"documents">; // ✅ Cast internally
 
-  if (!documentId) {
-    throw new Error("Missing documentId parameter");
-  }
-
-  // Authenticate and fetch token
   const { getToken } = await auth();
   const token = (await getToken({ template: "convex" })) ?? undefined;
 
   if (!token) {
-    throw new Error("Unauthorized");
+    console.error("Unauthorized access attempt");
+    throw Error("Unauthorized");
   }
 
-  // Fetch document data
+  console.log("Loading Document ... ");
+  console.log("Document ID:", documentId);
+  console.log("Token:", token);
+
   const preloadedDocument = await preloadQuery(
     api.documents.getById,
-    { id: documentId as Id<"documents"> },
+    { id: documentId },
     { token }
-  ).catch((error) => {
-    console.error("Query failed:", error);
-    return null;
-  });
+  );
 
   if (!preloadedDocument) {
-    return (
-      <div className="flex items-center justify-center h-full">
-        <p>Document not found</p>
-      </div>
-    );
+    console.error("Document not found:", documentId);
+    return <div>Document not found</div>;
   }
 
-  // Render Document component with the preloaded data
   return <Document preloadedDocument={preloadedDocument} />;
-}
+};
 
+export default DocumentIdPage;
 
