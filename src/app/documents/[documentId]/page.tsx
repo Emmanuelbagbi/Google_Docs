@@ -1,39 +1,51 @@
 import { Id } from "../../../../convex/_generated/dataModel";
 import { Document } from "@/app/documents/[documentId]/document";
-
 import { preloadQuery } from "convex/nextjs";
 import { auth } from "@clerk/nextjs/server";
-
 import { api } from "../../../../convex/_generated/api";
+import type { Metadata } from 'next';
 
 interface DocumentIdPageProps {
-  params: { documentId: Id<"documents"> }; // Removed Promise<>
+  params: { documentId: Id<"documents"> };
+}
+
+export async function generateMetadata({
+  params
+}: DocumentIdPageProps): Promise<Metadata> {
+  return {
+    title: `Document ${params.documentId}`,
+  };
 }
 
 const DocumentIdPage = async ({ params }: DocumentIdPageProps) => {
-  const { documentId } = params; // Directly destructuring
+  const { documentId } = params;
+
+  if (!documentId) {
+    throw new Error("Missing documentId parameter");
+  }
 
   const { getToken } = await auth();
   const token = (await getToken({ template: "convex" })) ?? undefined;
 
   if (!token) {
-    console.error("Unauthorized access attempt");
-    throw Error("Unauthorized");
+    throw new Error("Unauthorized");
   }
-
-  console.log("Loading Document ... ");
-  console.log("Document ID:", documentId);
-  console.log("Token:", token);
 
   const preloadedDocument = await preloadQuery(
     api.documents.getById,
     { id: documentId },
     { token }
-  );
+  ).catch((error) => {
+    console.error("Query failed:", error);
+    return null;
+  });
 
   if (!preloadedDocument) {
-    console.error("Document not found:", documentId);
-    return <div>Document not found</div>; // Return UI instead of crashing
+    return (
+      <div className="flex items-center justify-center h-full">
+        <p>Document not found</p>
+      </div>
+    );
   }
 
   return <Document preloadedDocument={preloadedDocument} />;
