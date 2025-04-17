@@ -39,7 +39,7 @@ export const Ruler = () => {
           const newLeftPosition = Math.min(rawPosition, maxLeftPosition);
           setLeftMargin(newLeftPosition);
         } else if (isDraggingRight) {
-          const maxRightPosition = PAGE_WIDTH - (Number(leftMargin) + MIN_SPACE;
+          const maxRightPosition = PAGE_WIDTH - (Number(leftMargin) + MIN_SPACE);
           const newRightPosition = Math.max(PAGE_WIDTH - rawPosition, 0);
           const constrainedPosition = Math.min(newRightPosition, maxRightPosition);
           setRightMargin(constrainedPosition);
