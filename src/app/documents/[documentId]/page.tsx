@@ -5,6 +5,7 @@ import { auth } from "@clerk/nextjs/server";
 import { api } from "../../../../convex/_generated/api";
 import type { Metadata } from "next";
 
+// Metadata generation
 export async function generateMetadata(
   { params }: { params: { documentId: string } }
 ): Promise<Metadata> {
@@ -13,6 +14,7 @@ export async function generateMetadata(
   };
 }
 
+// Page component
 export default async function DocumentIdPage(
   { params }: { params: { documentId: string } }
 ) {
@@ -22,6 +24,7 @@ export default async function DocumentIdPage(
     throw new Error("Missing documentId parameter");
   }
 
+  // Authenticate and fetch token
   const { getToken } = await auth();
   const token = (await getToken({ template: "convex" })) ?? undefined;
 
@@ -29,6 +32,7 @@ export default async function DocumentIdPage(
     throw new Error("Unauthorized");
   }
 
+  // Fetch document data
   const preloadedDocument = await preloadQuery(
     api.documents.getById,
     { id: documentId as Id<"documents"> },
@@ -46,5 +50,6 @@ export default async function DocumentIdPage(
     );
   }
 
+  // Render Document component with the preloaded data
   return <Document preloadedDocument={preloadedDocument} />;
 }
