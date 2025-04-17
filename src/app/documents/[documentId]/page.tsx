@@ -5,12 +5,6 @@ import { auth } from "@clerk/nextjs/server";
 import { api } from "../../../../convex/_generated/api";
 import type { Metadata } from 'next';
 
-// Correct type only for the page component
-interface DocumentIdPageProps {
-  params: { documentId: Id<"documents"> };
-}
-
-// Fix for generateMetadata: use lighter params typing
 export async function generateMetadata(
   { params }: { params: { documentId: string } }
 ): Promise<Metadata> {
@@ -19,7 +13,7 @@ export async function generateMetadata(
   };
 }
 
-const DocumentIdPage = async ({ params }: DocumentIdPageProps) => {
+const DocumentIdPage = async ({ params }: { params: { documentId: string } }) => {
   const { documentId } = params;
 
   if (!documentId) {
@@ -35,7 +29,7 @@ const DocumentIdPage = async ({ params }: DocumentIdPageProps) => {
 
   const preloadedDocument = await preloadQuery(
     api.documents.getById,
-    { id: documentId },
+    { id: documentId as Id<"documents"> }, // 👈 cast it back for preloadQuery
     { token }
   ).catch((error) => {
     console.error("Query failed:", error);
