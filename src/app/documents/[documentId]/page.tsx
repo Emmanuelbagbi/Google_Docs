@@ -6,12 +6,9 @@ import { auth } from "@clerk/nextjs/server";
 
 import { api } from "../../../../convex/_generated/api";
 
-interface DocumentIdPageProps {
-  params: { documentId: string }; // ✅ Keep string here
-}
 
-const DocumentIdPage = async ({ params }: DocumentIdPageProps) => {
-  const documentId = params.documentId as Id<"documents">; // ✅ Cast internally
+const DocumentIdPage = async ({ params }: { params: { documentId: string } }) => {
+  const documentId = params.documentId as Id<"documents">;
 
   const { getToken } = await auth();
   const token = (await getToken({ template: "convex" })) ?? undefined;
@@ -40,4 +37,3 @@ const DocumentIdPage = async ({ params }: DocumentIdPageProps) => {
 };
 
 export default DocumentIdPage;
-
