@@ -3,21 +3,19 @@ import { Document } from "@/app/documents/[documentId]/document";
 import { preloadQuery } from "convex/nextjs";
 import { auth } from "@clerk/nextjs/server";
 import { api } from "../../../../convex/_generated/api";
-import type { Metadata, PageProps } from 'next';
+import type { Metadata } from "next";
 
-interface DocumentIdPageProps extends PageProps {
-  params: { documentId: string };
-}
-
-export async function generateMetadata({
-  params
-}: DocumentIdPageProps): Promise<Metadata> {
+export async function generateMetadata(
+  { params }: { params: { documentId: string } }
+): Promise<Metadata> {
   return {
     title: `Document ${params.documentId}`,
   };
 }
 
-const DocumentIdPage = async ({ params }: DocumentIdPageProps) => {
+export default async function DocumentIdPage(
+  { params }: { params: { documentId: string } }
+) {
   const { documentId } = params;
 
   if (!documentId) {
@@ -49,6 +47,4 @@ const DocumentIdPage = async ({ params }: DocumentIdPageProps) => {
   }
 
   return <Document preloadedDocument={preloadedDocument} />;
-};
-
-export default DocumentIdPage;
+}
