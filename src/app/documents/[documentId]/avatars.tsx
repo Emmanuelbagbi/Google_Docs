@@ -25,12 +25,19 @@ const AvatarStack = () => {
       <div className="flex items-center">
         {currentUser && (
           <div className="relative ml-2">
-            <Avatar src={currentUser.info.avatar} name="You" />
+            <Avatar
+              src={currentUser.info?.avatar ?? ""}
+              name={currentUser.info?.name ?? "You"}
+            />
           </div>
         )}
         <div className="flex">
           {users.map(({ connectionId, info }) => (
-            <Avatar key={connectionId} src={info.avatar} name={info.name} />
+            <Avatar
+              key={connectionId}
+              src={info?.avatar ?? ""}
+              name={info?.name ?? "Anonymous"}
+            />
           ))}
         </div>
       </div>
@@ -40,11 +47,13 @@ const AvatarStack = () => {
 };
 
 interface AvatarProps {
-  src: string;
+  src?: string;
   name: string;
 }
 
 const Avatar = ({ src, name }: AvatarProps) => {
+  const initials = name.charAt(0).toUpperCase();
+
   return (
     <div
       className="group -ml-2 flex-shrink-0 place-content-center relative border-4 border-white rounded-full bg-gray-400"
@@ -53,7 +62,13 @@ const Avatar = ({ src, name }: AvatarProps) => {
       <div className="opacity-0 group-hover:opacity-100 absolute top-full py-1 px-2 text-white text-xs rounded-lg mt-2.5 z-10 bg-black whitespace-nowrap transition-opacity">
         {name}
       </div>
-      <img src={src} alt={name} className="size-full rounded-full" />
+      {src ? (
+        <img src={src} alt={name} className="size-full rounded-full" />
+      ) : (
+        <div className="size-full rounded-full bg-gray-600 flex items-center justify-center text-white font-bold text-sm">
+          {initials}
+        </div>
+      )}
     </div>
   );
 };
