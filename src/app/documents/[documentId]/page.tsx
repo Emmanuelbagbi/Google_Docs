@@ -3,17 +3,21 @@ import { Document } from "@/app/documents/[documentId]/document";
 import { preloadQuery } from "convex/nextjs";
 import { auth } from "@clerk/nextjs/server";
 import { api } from "../../../../convex/_generated/api";
-import type { Metadata } from 'next';
+import type { Metadata, PageProps } from 'next';
 
-export async function generateMetadata(
-  { params }: { params: { documentId: string } }
-): Promise<Metadata> {
+interface DocumentIdPageProps extends PageProps {
+  params: { documentId: string };
+}
+
+export async function generateMetadata({
+  params
+}: DocumentIdPageProps): Promise<Metadata> {
   return {
     title: `Document ${params.documentId}`,
   };
 }
 
-const DocumentIdPage = async ({ params }: { params: { documentId: string } }) => {
+const DocumentIdPage = async ({ params }: DocumentIdPageProps) => {
   const { documentId } = params;
 
   if (!documentId) {
@@ -29,7 +33,7 @@ const DocumentIdPage = async ({ params }: { params: { documentId: string } }) =>
 
   const preloadedDocument = await preloadQuery(
     api.documents.getById,
-    { id: documentId as Id<"documents"> }, // 👈 cast it back for preloadQuery
+    { id: documentId as Id<"documents"> },
     { token }
   ).catch((error) => {
     console.error("Query failed:", error);
